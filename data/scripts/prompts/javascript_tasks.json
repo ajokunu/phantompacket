@@ -1,0 +1,222 @@
+[
+  {
+    "prompt": "Build a React application with server-side rendering, GraphQL data fetching, real-time subscriptions, and progressive web app capabilities.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Node.js microservices architecture with service mesh, distributed tracing, circuit breaker pattern, and gRPC inter-service communication.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Next.js e-commerce platform with Stripe payments, inventory management, search with Algolia, and image optimization.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a real-time multiplayer game server in Node.js with WebSocket connections, physics simulation, matchmaking, and leaderboard system.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Vue.js dashboard with D3 visualizations, WebSocket live data, drag-and-drop layout builder, and PDF report generation.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Node.js video processing pipeline that transcodes formats, generates thumbnails, adds watermarks, and streams via HLS.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a JavaScript scientific computing library for matrix operations, FFT analysis, statistical tests, and numerical optimization.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Create a browser-based code editor with syntax highlighting, language server protocol support, terminal integration, and git diff viewer.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Node.js IoT gateway that handles MQTT connections, processes sensor data, triggers alerts, and stores time-series data.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a React Native mobile app with biometric authentication, push notifications, offline sync, and in-app purchases.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a JavaScript AI chatbot with LangChain.js, vector store integration, conversation memory, and tool-calling capabilities.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Write a Node.js blockchain application with Ethereum smart contract deployment, event listening, token management, and wallet integration.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Build a JavaScript WebRTC video conferencing app with screen sharing, recording, virtual backgrounds, and breakout rooms.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a serverless Node.js application with AWS Lambda, DynamoDB, API Gateway, SQS queues, and CloudWatch monitoring.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript 3D visualization tool using WebGL for rendering molecular structures with interactive rotation and measurement tools.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a Node.js headless CMS with content versioning, role-based access, webhook notifications, and full-text search.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a React component library with Storybook documentation, CSS-in-JS theming, accessibility testing, and snapshot tests.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript audio workstation that records, mixes, applies effects, and exports multi-track audio using the Web Audio API.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a Node.js log aggregation system that collects logs from microservices, parses structured data, and provides search and alerting.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a JavaScript geospatial mapping application with custom tile layers, geocoding, route calculation, and heatmap visualization.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Write a Node.js authentication service with OAuth2 providers, passwordless login, session management, and rate limiting.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a JavaScript machine learning pipeline that trains models in the browser using TensorFlow.js with data augmentation and transfer learning.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Create a React data table component with virtual scrolling, column sorting, filtering, CSV export, and server-side pagination.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Node.js web scraping framework with headless browser rendering, CAPTCHA solving, proxy rotation, and structured data extraction.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a JavaScript PDF generation tool that creates invoices with tables, charts, custom fonts, and digital signatures.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Node.js GraphQL API with subscriptions, dataloaders for N+1 prevention, schema stitching, and Apollo Federation.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript image processing library that applies filters, resizes, crops, adds text overlays, and converts between formats.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a React form builder with dynamic field types, conditional logic, validation rules, and multi-step wizard support.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Node.js task queue with priority scheduling, retry logic, dead letter handling, and a monitoring dashboard.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript natural language processing tool that performs tokenization, named entity recognition, sentiment analysis, and text summarization.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Build a Svelte application with SSR, form handling, authentication, database queries, and real-time updates via server-sent events.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Node.js CLI tool that generates project scaffolds from templates, handles configuration, and publishes to npm.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript physics simulation engine with rigid body dynamics, collision detection, constraint solving, and WebGL rendering.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a Node.js email service with template rendering, queue management, delivery tracking, bounce handling, and analytics.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a JavaScript accessibility testing framework that scans pages, identifies WCAG violations, generates reports, and suggests fixes.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Node.js container orchestration tool that manages Docker containers, handles networking, monitors health, and scales services.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a React drag-and-drop workflow editor with node connections, zoom/pan canvas, undo/redo, and JSON serialization.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a JavaScript financial charting library with candlestick charts, technical indicators, drawing tools, and real-time data streaming.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Write a Node.js API gateway with request routing, rate limiting, API key management, request transformation, and response caching.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a JavaScript augmented reality application with marker detection, 3D model placement, gesture interaction, and occlusion handling.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Create a Node.js database migration tool that generates migration files, handles rollbacks, seeds data, and supports multiple databases.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript text editor with rich text formatting, collaborative editing, image embedding, and markdown import/export.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a Node.js monitoring system that collects metrics, generates alerts, creates dashboards, and sends notifications via multiple channels.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a React calendar component with event scheduling, recurring events, drag-to-resize, timezone support, and Google Calendar sync.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript web3 application that connects to wallets, reads smart contracts, displays NFT galleries, and handles transactions.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Build a Node.js feature flag service with gradual rollouts, A/B testing, user segmentation, and real-time flag updates.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a JavaScript computer vision tool that detects objects in images, tracks movement in video, and estimates pose from webcam.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Write a Node.js search engine with full-text indexing, fuzzy matching, faceted search, autocomplete, and relevance tuning.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a JavaScript data pipeline that ingests CSV files, validates schemas, transforms data, and loads into a data warehouse.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Node.js secrets management service with encryption at rest, access policies, audit logging, and automatic rotation.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript genomics data viewer that parses VCF files, displays variant annotations, shows coverage plots, and filters by region.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a React music player with waveform visualization, playlist management, equalizer controls, and streaming from cloud storage.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Node.js static site generator with Markdown processing, template engines, asset optimization, and incremental builds.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a JavaScript differential equation solver with Runge-Kutta methods, adaptive step size, and interactive parameter exploration.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a Node.js webhook delivery system with signature verification, retry queues, payload transformation, and delivery analytics.",
+    "category": "multi_library"
+  }
+]

@@ -31,6 +31,7 @@ data/raw/*.jsonl
 data/raw/*.parquet
 data/raw/*.txt
 data/raw/*.gz
+data/raw/.*.json
 data/processed/*.parquet
 data/processed/*.csv
 data/processed/*.pkl

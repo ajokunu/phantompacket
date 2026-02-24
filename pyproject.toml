@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phantompacket"
-version = "0.1.0"
+version = "0.2.0"
 description = "ML classifier for detecting hallucinated package names (slopsquatting)"
 readme = "README.md"
 license = {text = "MIT"}
@@ -22,6 +22,7 @@ dependencies = [
     "python-Levenshtein==0.25.1",
     "pyarrow==15.0.0",
     "requests==2.31.0",
+    "tqdm>=4.66.0",
 ]
 
 [project.optional-dependencies]

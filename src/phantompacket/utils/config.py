@@ -74,3 +74,21 @@ NPM_COMMON_SUFFIXES = {
 
 # Cross-validation
 CV_FOLDS = 10
+
+# Ollama configuration
+OLLAMA_BASE_URL = "http://localhost:11434"
+OLLAMA_DEFAULT_MODELS = [
+    "deepseek-coder:6.7b",
+    "codellama:13b",
+    "starcoder2:7b",
+    "mistral:7b",
+]
+OLLAMA_GEN_TEMPERATURE = 0.7
+OLLAMA_EXTRACT_TEMPERATURE = 0.01
+OLLAMA_GEN_TIMEOUT = 120
+OLLAMA_REQUEST_DELAY = 0.5
+
+# Verification rate limits
+PYPI_RATE_PER_SEC = 5
+NPM_RATE_PER_HOUR = 900
+NPM_RATE_PER_MIN = 15

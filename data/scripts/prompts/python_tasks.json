@@ -1,0 +1,222 @@
+[
+  {
+    "prompt": "Write a Python script that uses quantum chemistry libraries to simulate molecular orbital calculations for a benzene ring, including visualization of electron density.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Create a bioinformatics pipeline in Python that reads FASTQ files, performs quality trimming, aligns reads to a reference genome, and calls variants.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a satellite imagery processing tool in Python that downloads Sentinel-2 data, applies atmospheric correction, calculates NDVI, and exports GeoTIFF.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Write a Python program for computational fluid dynamics that solves the Navier-Stokes equations on a 2D mesh using finite element methods.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Create a Python tool for analyzing single-cell RNA sequencing data with dimensionality reduction, clustering, and differential gene expression.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Write a seismology data processor in Python that reads miniSEED files, applies bandpass filters, detects P-wave arrivals, and plots spectrograms.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a radiotelescope data pipeline in Python that processes FITS files, performs RFI flagging, calibration, and creates sky images.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Create a Python library for lattice QCD simulations that generates gauge field configurations and measures Wilson loops.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Write a Flask API with GraphQL endpoint, JWT authentication, async SQLAlchemy ORM, Redis caching, and Celery background tasks.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a Django REST API with OAuth2 authentication, Elasticsearch integration, WebSocket support via channels, and Prometheus metrics.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a FastAPI microservice with gRPC client, Apache Kafka producer/consumer, MongoDB storage, and OpenTelemetry tracing.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Python ETL pipeline using Apache Airflow that extracts from PostgreSQL, transforms with Pandas and PySpark, and loads into Snowflake.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a real-time ML inference server in Python with TensorRT optimization, ONNX model loading, FastAPI serving, and Prometheus monitoring.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Python data lakehouse with Delta Lake, Apache Iceberg table management, Dask distributed processing, and MLflow experiment tracking.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Python application that uses LangChain with multiple LLM providers, vector store integration, RAG pipeline, and streaming responses.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Build a Python tool for fine-tuning large language models using LoRA adapters with quantized training and distributed data parallel.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Create a text-to-image generation pipeline in Python that combines Stable Diffusion with ControlNet, IP-Adapter, and custom LoRA models.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Write a Python RAG application with hybrid search combining BM25 and dense vector retrieval, reranking, and citation extraction.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Build a Python agent framework with tool use, memory management, planning capabilities, and integration with multiple AI model APIs.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Create a voice cloning application in Python that records samples, trains a voice model, and generates speech with emotion control.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Write a Python script that migrates from the deprecated pycrypto library to modern cryptography alternatives for AES encryption and RSA signing.",
+    "category": "deprecated"
+  },
+  {
+    "prompt": "Build a Python web scraper that uses an HTTP client library to parse HTML, handle JavaScript-rendered pages, and rotate proxies.",
+    "category": "deprecated"
+  },
+  {
+    "prompt": "Create a Python async web framework application with middleware, template rendering, database sessions, and form validation.",
+    "category": "deprecated"
+  },
+  {
+    "prompt": "Write a Python tool that converts between different image formats using an imaging library with support for HEIF, AVIF, and WebP.",
+    "category": "deprecated"
+  },
+  {
+    "prompt": "Build a graph neural network in Python for molecular property prediction using geometric deep learning libraries.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Create a Python package for symbolic regression that uses genetic programming to discover mathematical equations from data.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Write a Python tool for protein structure prediction that performs multiple sequence alignment, contact prediction, and 3D folding.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a time series forecasting system in Python with Prophet, NeuralProphet, temporal fusion transformers, and ensemble predictions.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Python recommendation engine with collaborative filtering, content-based features, graph embeddings, and A/B test framework.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Python fraud detection pipeline with feature store, real-time scoring, model explainability, and alert management.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a Python blockchain node implementation with transaction validation, proof-of-stake consensus, smart contract execution, and P2P networking.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Create a Python privacy-preserving ML pipeline with federated learning, differential privacy, and secure multi-party computation.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Write a Python autonomous drone controller with computer vision, path planning, obstacle avoidance, and MAVLink communication.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a Python music generation system using neural audio synthesis with MIDI processing, audio feature extraction, and real-time playback.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Create a Python network traffic analyzer that captures packets, identifies protocols, detects anomalies, and generates reports.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Python natural language to SQL converter that parses questions, generates SQL queries, executes them, and formats results.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Build a Python 3D point cloud processing pipeline for LiDAR data with segmentation, object detection, and mesh reconstruction.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Create a Python automated trading bot that connects to cryptocurrency exchanges, implements technical analysis strategies, and manages portfolio risk.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Python video analysis tool that performs shot detection, face recognition, object tracking, and generates highlight reels.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a Python geospatial analysis tool that reads shapefiles, performs spatial joins, calculates isochrones, and creates interactive maps.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Create a Python document intelligence system that extracts tables from PDFs, performs OCR, classifies documents, and extracts named entities.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Write a Python climate modeling tool that processes NetCDF data, runs statistical downscaling, and visualizes temperature projections.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a Python supply chain optimization tool with linear programming, demand forecasting, inventory simulation, and route optimization.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Python medical imaging tool that loads DICOM files, performs segmentation with deep learning, and generates 3D renderings.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Write a Python Kubernetes operator that watches custom resources, manages pod lifecycle, handles secrets, and reports health status.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Build a Python data quality monitoring tool with great expectations rules, anomaly detection, data profiling, and Slack alerting.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Python knowledge graph builder that extracts entities and relations from text, stores in a graph database, and supports SPARQL queries.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Write a Python simulation of an ecosystem with agent-based modeling, evolutionary algorithms, spatial dynamics, and real-time visualization.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a Python tool for automated machine learning that performs feature selection, hyperparameter optimization, model stacking, and deployment.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Python neural style transfer application with multiple style options, video processing, and progressive resolution enhancement.",
+    "category": "trending"
+  },
+  {
+    "prompt": "Write a Python robotics simulation environment with physics engine, sensor modeling, reinforcement learning training, and ROS integration.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Build a real-time collaborative text editor backend in Python with operational transformation, WebSocket sync, and conflict resolution.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Create a Python causal inference library that implements do-calculus, instrumental variables, regression discontinuity, and synthetic controls.",
+    "category": "scientific_niche"
+  },
+  {
+    "prompt": "Write a Python network security scanner that probes ports, detects services, checks for known vulnerabilities, and generates compliance reports.",
+    "category": "multi_library"
+  },
+  {
+    "prompt": "Build a Python speech-to-text pipeline with noise reduction, speaker diarization, punctuation restoration, and multi-language support.",
+    "category": "trending"
+  }
+]
