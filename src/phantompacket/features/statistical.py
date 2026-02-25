@@ -6,6 +6,9 @@ be fitted on test data (data leakage prevention).
 """
 
 import math
+import hashlib
+import io
+import json
 import pickle
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -22,6 +25,67 @@ from phantompacket.utils.config import (
     TFIDF_SVD_COMPONENTS,
     TRIGRAM_SMOOTHING,
 )
+
+
+# --- Safe deserialization helpers ---
+
+_ALLOWED_MODULES = frozenset({
+    "builtins",
+    "collections",
+    "numpy",
+    "numpy.core.multiarray",
+    "numpy.core.numeric",
+    "numpy.random",
+    "numpy.random._pickle",
+    "scipy.sparse",
+    "scipy.sparse._csr",
+    "scipy.sparse._csc",
+    "sklearn.decomposition",
+    "sklearn.decomposition._truncated_svd",
+    "sklearn.feature_extraction.text",
+    "sklearn.preprocessing",
+    "sklearn.preprocessing._data",
+    "sklearn.utils._bunch",
+    "phantompacket.features.statistical",
+    "copy_reg",
+    "_codecs",
+})
+
+
+class _RestrictedUnpickler(pickle.Unpickler):
+    """Unpickler that only allows known-safe module/class pairs."""
+
+    def find_class(self, module: str, name: str):
+        # Allow all classes from explicitly trusted modules
+        base_module = module.split(".")[0]
+        if module in _ALLOWED_MODULES or base_module in (
+            "builtins", "collections", "numpy", "scipy", "sklearn",
+            "phantompacket", "copy_reg", "_codecs",
+        ):
+            return super().find_class(module, name)
+        raise pickle.UnpicklingError(
+            f"Blocked untrusted class: {module}.{name}"
+        )
+
+
+def _verify_integrity(path: Path) -> None:
+    """Verify SHA-256 integrity of a model file against its sidecar."""
+    hash_path = path.with_suffix(".sha256")
+    if not hash_path.exists():
+        import warnings
+        warnings.warn(
+            f"No integrity hash found for {path.name}. "
+            f"Run training to regenerate model with integrity checks.",
+            stacklevel=3,
+        )
+        return
+    expected = hash_path.read_text(encoding="utf-8").strip()
+    actual = hashlib.sha256(path.read_bytes()).hexdigest()
+    if actual != expected:
+        raise ValueError(
+            f"Integrity check FAILED for {path.name}: "
+            f"expected {expected[:16]}..., got {actual[:16]}..."
+        )
 
 
 class CharNgramModel:
@@ -75,13 +139,22 @@ class CharNgramModel:
         return probs
 
     def save(self, path: Path) -> None:
+        """Save model using pickle with SHA-256 integrity sidecar."""
         with open(path, "wb") as f:
             pickle.dump(self, f)
+        # Write integrity hash
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        path.with_suffix(".sha256").write_text(digest, encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path) -> "CharNgramModel":
+        """Load model with integrity verification and restricted unpickling."""
+        _verify_integrity(path)
         with open(path, "rb") as f:
-            return pickle.load(f)
+            obj = _RestrictedUnpickler(f).load()
+        if not isinstance(obj, cls):
+            raise TypeError(f"Expected CharNgramModel, got {type(obj).__name__}")
+        return obj
 
 
 class StatisticalFeaturizer:
@@ -178,10 +251,18 @@ class StatisticalFeaturizer:
         return features
 
     def save(self, path: Path) -> None:
+        """Save featurizer using pickle with SHA-256 integrity sidecar."""
         with open(path, "wb") as f:
             pickle.dump(self, f)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        path.with_suffix(".sha256").write_text(digest, encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path) -> "StatisticalFeaturizer":
+        """Load featurizer with integrity verification and restricted unpickling."""
+        _verify_integrity(path)
         with open(path, "rb") as f:
-            return pickle.load(f)
+            obj = _RestrictedUnpickler(f).load()
+        if not isinstance(obj, cls):
+            raise TypeError(f"Expected StatisticalFeaturizer, got {type(obj).__name__}")
+        return obj

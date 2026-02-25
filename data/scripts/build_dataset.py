@@ -13,14 +13,20 @@ import json
 import random
 import re
 import sys
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
 # Add src/ to path for imports
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
+from _utils import validate_output_dir
 from phantompacket.features.pipeline import preprocess_name
 from phantompacket.utils.config import RANDOM_SEED, RAW_DIR, REAL_TO_HALLUCINATED_RATIO
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+assert isinstance(RANDOM_SEED, int), f"RANDOM_SEED must be int, got {type(RANDOM_SEED)}"
 
 MANIFEST_FILE = RAW_DIR / "dataset_manifest.json"
 
@@ -41,8 +47,10 @@ def _load_names(filepath: Path) -> list[str]:
 
 
 def _has_garbage(name: str) -> bool:
-    """Check if a name contains garbage characters."""
-    return bool(re.search(r"[\n\t\r\x00]", name)) or not name.strip()
+    """Check if a name contains garbage characters (control chars, etc.)."""
+    if not name.strip():
+        return True
+    return any(unicodedata.category(c).startswith("C") for c in name)
 
 
 def _report_check(name: str, result: dict):
@@ -68,12 +76,34 @@ def build_dataset(output_dir: Path | None = None) -> dict:
     # === Load all sources ===
     print("Loading data sources...")
 
-    real_pypi = _load_names(output_dir / "real_pypi.txt")
-    real_npm = _load_names(output_dir / "real_npm.txt")
+    # Real registry files are required
+    pypi_path = output_dir / "real_pypi.txt"
+    npm_path = output_dir / "real_npm.txt"
+    for required in (pypi_path, npm_path):
+        if not required.exists():
+            print(f"ERROR: Required file not found: {required}")
+            print("Run collect_registry_names.py first.")
+            sys.exit(1)
 
-    hall_trendmicro = _load_names(output_dir / "hallucinated_trendmicro.txt")
-    hall_ollama_py = _load_names(output_dir / "hallucinated_ollama_python.txt")
-    hall_ollama_npm = _load_names(output_dir / "hallucinated_ollama_npm.txt")
+    real_pypi = _load_names(pypi_path)
+    real_npm = _load_names(npm_path)
+
+    # Hallucinated files are optional (warn + empty list)
+    hall_trendmicro_path = output_dir / "hallucinated_trendmicro.txt"
+    hall_ollama_py_path = output_dir / "hallucinated_ollama_python.txt"
+    hall_ollama_npm_path = output_dir / "hallucinated_ollama_npm.txt"
+
+    hall_trendmicro = _load_names(hall_trendmicro_path)
+    hall_ollama_py = _load_names(hall_ollama_py_path)
+    hall_ollama_npm = _load_names(hall_ollama_npm_path)
+
+    for path, label in [
+        (hall_trendmicro_path, "Trend Micro"),
+        (hall_ollama_py_path, "Ollama Python"),
+        (hall_ollama_npm_path, "Ollama npm"),
+    ]:
+        if not path.exists():
+            print(f"  WARNING: {label} file not found ({path}), using empty list")
 
     manifest["sources"] = {
         "real_pypi": len(real_pypi),
@@ -115,7 +145,13 @@ def build_dataset(output_dir: Path | None = None) -> dict:
 
     if conflicts:
         print(f"  Found {len(conflicts)} names in BOTH real and hallucinated sets")
-        print("  Resolving in favor of 'real' (they exist on registry)")
+        # Ground truth: if a name exists on the registry right now, it is real.
+        # An LLM may have hallucinated a name that later got registered, or
+        # the name may have been a false positive in hallucination extraction.
+        # WARNING: An attacker could register hallucinated names (slopsquatting)
+        # to remove them from the training set. Monitor conflict rates over time.
+        print("  Resolving in favor of 'real' (registry existence = ground truth)")
+        print("  NOTE: High conflict counts may indicate active slopsquatting campaigns")
         for name in sorted(conflicts)[:10]:
             print(f"    - {name}")
         if len(conflicts) > 10:
@@ -126,8 +162,17 @@ def build_dataset(output_dir: Path | None = None) -> dict:
         hall_ollama_npm_set -= conflicts
         hall_all -= conflicts
 
-        manifest["conflicts"] = sorted(list(conflicts))[:500]
+        sorted_conflicts = sorted(conflicts)
         manifest["conflict_count"] = len(conflicts)
+        if len(sorted_conflicts) > 500:
+            # Write full list to separate file
+            conflicts_file = output_dir / "dataset_conflicts_full.txt"
+            conflicts_file.write_text("\n".join(sorted_conflicts), encoding="utf-8")
+            manifest["conflicts"] = sorted_conflicts[:500]
+            manifest["conflicts_full_file"] = str(conflicts_file.name)
+            print(f"  Full conflict list ({len(sorted_conflicts)}) written to {conflicts_file}")
+        else:
+            manifest["conflicts"] = sorted_conflicts
     else:
         print("  No conflicts found")
 
@@ -165,6 +210,14 @@ def build_dataset(output_dir: Path | None = None) -> dict:
         pypi_fraction = len(real_pypi_set) / total_real if total_real > 0 else 0.5
         n_pypi = int(target_real * pypi_fraction)
         n_npm = target_real - n_pypi
+
+        # Cap to available counts and redistribute remainder
+        if n_pypi > len(real_pypi_list):
+            n_pypi = len(real_pypi_list)
+            n_npm = min(target_real - n_pypi, len(real_npm_list))
+        if n_npm > len(real_npm_list):
+            n_npm = len(real_npm_list)
+            n_pypi = min(target_real - n_npm, len(real_pypi_list))
 
         if n_pypi < len(real_pypi_list):
             real_pypi_list = sorted(rng.sample(real_pypi_list, n_pypi))
@@ -246,12 +299,27 @@ def build_dataset(output_dir: Path | None = None) -> dict:
     manifest["quality_checks"] = checks
 
     # === Check for failures ===
-    failed = [k for k, v in checks.items() if not v.get("passed", True)]
-    if failed:
-        print(f"\nWARNING: {len(failed)} quality check(s) FAILED: {', '.join(failed)}")
-        print("Dataset manifest written but data may be incomplete.")
+    # Critical checks gate the build; advisory checks only warn
+    critical_checks = {"min_hallucinated", "min_real", "no_overlap"}
+    critical_failed = [k for k in critical_checks if not checks.get(k, {}).get("passed", True)]
+    advisory_failed = [
+        k for k, v in checks.items()
+        if k not in critical_checks and not v.get("passed", True)
+    ]
+
+    if advisory_failed:
+        print(f"\nWARNING: advisory check(s) failed: {', '.join(advisory_failed)}")
+
+    if critical_failed:
+        print(f"\nFATAL: {len(critical_failed)} critical check(s) FAILED: {', '.join(critical_failed)}")
+        print("Cannot build dataset with these failures.")
+        # Still write manifest for debugging
+        MANIFEST_FILE.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        sys.exit(1)
     else:
-        print("\nAll quality checks PASSED")
+        print("\nAll critical quality checks PASSED")
 
     # === Write manifest ===
     MANIFEST_FILE.write_text(
@@ -267,6 +335,7 @@ def main():
     parser.add_argument("--output", type=Path, default=RAW_DIR, help="Output directory")
     args = parser.parse_args()
 
+    validate_output_dir(args.output, PROJECT_ROOT)
     build_dataset(args.output)
 
 

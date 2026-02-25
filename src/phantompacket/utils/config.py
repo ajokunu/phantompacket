@@ -1,5 +1,7 @@
 """Global configuration: seeds, paths, constants."""
 
+import os
+from urllib.parse import urlparse
 from pathlib import Path
 
 # Reproducibility
@@ -18,7 +20,7 @@ VAL_RATIO = 0.15
 TEST_RATIO = 0.15
 
 # Feature extraction
-MAX_NAME_LENGTH = 500
+MAX_NAME_LENGTH = 250
 MIN_NAME_LENGTH = 1
 
 # N-gram language model
@@ -75,20 +77,23 @@ NPM_COMMON_SUFFIXES = {
 # Cross-validation
 CV_FOLDS = 10
 
-# Ollama configuration
-OLLAMA_BASE_URL = "http://localhost:11434"
-OLLAMA_DEFAULT_MODELS = [
-    "deepseek-coder:6.7b",
-    "codellama:13b",
-    "starcoder2:7b",
-    "mistral:7b",
-]
-OLLAMA_GEN_TEMPERATURE = 0.7
-OLLAMA_EXTRACT_TEMPERATURE = 0.01
-OLLAMA_GEN_TIMEOUT = 120
-OLLAMA_REQUEST_DELAY = 0.5
-
-# Verification rate limits
-PYPI_RATE_PER_SEC = 5
-NPM_RATE_PER_HOUR = 900
-NPM_RATE_PER_MIN = 15
+# Ollama — scripts own their own operational constants
+_raw_ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+_parsed_ollama = urlparse(_raw_ollama_url)
+_BLOCKED_HOSTS = {"169.254.169.254", "metadata.google.internal", "metadata.azure.com"}
+if _parsed_ollama.scheme not in ("http", "https"):
+    raise ValueError(f"OLLAMA_BASE_URL must use http or https, got: {_parsed_ollama.scheme}")
+if _parsed_ollama.hostname in _BLOCKED_HOSTS or (
+    _parsed_ollama.hostname and _parsed_ollama.hostname.startswith("169.254.")
+):
+    raise ValueError(f"OLLAMA_BASE_URL points to a blocked metadata endpoint")
+if (
+    _parsed_ollama.hostname not in ("localhost", "127.0.0.1", "::1", None)
+    and _parsed_ollama.scheme != "https"
+):
+    import warnings
+    warnings.warn(
+        "OLLAMA_BASE_URL points to a remote host over HTTP. Use HTTPS for security.",
+        stacklevel=1,
+    )
+OLLAMA_BASE_URL = _raw_ollama_url

@@ -10,6 +10,9 @@ from phantompacket.utils.config import PROCESSED_DIR, RAW_DIR
 def load_processed(filename: str = "features.parquet") -> pd.DataFrame:
     """Load featurized data from the processed directory."""
     path = PROCESSED_DIR / filename
+    # Prevent path traversal
+    if not path.resolve().is_relative_to(PROCESSED_DIR.resolve()):
+        raise ValueError(f"Filename escapes processed data directory: {filename}")
     if not path.exists():
         raise FileNotFoundError(f"Processed data not found: {path}")
     return pd.read_parquet(path)
@@ -27,6 +30,9 @@ def load_raw_names(filename: str, label: int, ecosystem: str = "unknown") -> pd.
         DataFrame with columns: name, label, ecosystem.
     """
     path = RAW_DIR / filename
+    # Prevent path traversal
+    if not path.resolve().is_relative_to(RAW_DIR.resolve()):
+        raise ValueError(f"Filename escapes raw data directory: {filename}")
     if not path.exists():
         raise FileNotFoundError(f"Raw data not found: {path}")
 

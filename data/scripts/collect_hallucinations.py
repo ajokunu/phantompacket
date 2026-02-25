@@ -10,45 +10,18 @@ Usage:
 """
 
 import argparse
+import hashlib
 import json
 import subprocess
 import tempfile
-import time
-from datetime import datetime, timedelta
 from pathlib import Path
 
 import requests
 
+from _utils import FRESHNESS_DAYS, is_fresh, retry_request, sanitize_for_log, validate_output_dir
+
 RAW_DIR = Path(__file__).resolve().parents[1] / "raw"
-
-MAX_RETRIES = 3
-BACKOFF_DELAYS = [5, 15, 45]
-FRESHNESS_DAYS = 7
-
-
-def _is_fresh(path: Path, max_age_days: int = FRESHNESS_DAYS) -> bool:
-    """Check if a file exists and was modified within max_age_days."""
-    if not path.exists():
-        return False
-    mtime = datetime.fromtimestamp(path.stat().st_mtime)
-    return datetime.now() - mtime < timedelta(days=max_age_days)
-
-
-def _retry_request(url: str, **kwargs) -> requests.Response:
-    """Make an HTTP request with retry logic and exponential backoff."""
-    last_exc = None
-    for attempt in range(MAX_RETRIES):
-        try:
-            resp = requests.get(url, **kwargs)
-            resp.raise_for_status()
-            return resp
-        except requests.RequestException as e:
-            last_exc = e
-            if attempt < MAX_RETRIES - 1:
-                delay = BACKOFF_DELAYS[attempt]
-                print(f"  Attempt {attempt + 1} failed: {e}. Retrying in {delay}s...")
-                time.sleep(delay)
-    raise last_exc
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def fetch_spracklen_prompts(output_dir: Path, force: bool = False) -> int:
@@ -62,7 +35,7 @@ def fetch_spracklen_prompts(output_dir: Path, force: bool = False) -> int:
     py_out = output_dir / "spracklen_prompts_python.json"
     js_out = output_dir / "spracklen_prompts_javascript.json"
 
-    if not force and _is_fresh(py_out) and _is_fresh(js_out):
+    if not force and is_fresh(py_out) and is_fresh(js_out):
         print("Skipping Spracklen prompts (fresh data exists)")
         return 0
 
@@ -76,6 +49,7 @@ def fetch_spracklen_prompts(output_dir: Path, force: bool = False) -> int:
                 check=True,
                 capture_output=True,
                 timeout=120,
+                env={**__import__("os").environ, "GIT_TERMINAL_PROMPT": "0"},
             )
         except subprocess.TimeoutExpired:
             print("  Git clone timed out after 120s")
@@ -100,7 +74,7 @@ def fetch_spracklen_prompts(output_dir: Path, force: bool = False) -> int:
                 json_path = tmp_path / "Data" / dir_name / f"{cat}.json"
                 if json_path.exists():
                     try:
-                        data = json.loads(json_path.read_text(encoding="utf-8", errors="ignore"))
+                        data = json.loads(json_path.read_text(encoding="utf-8", errors="replace"))
                         all_prompts[cat] = data
                         count = len(data) if isinstance(data, (list, dict)) else 0
                         print(f"  Found {count} prompts in {dir_name}/{cat}.json")
@@ -126,7 +100,7 @@ def fetch_spracklen_prompts(output_dir: Path, force: bool = False) -> int:
         for fp_file in tmp_path.rglob("false_positive_packages.csv"):
             dest = output_dir / "spracklen_false_positives.csv"
             dest.write_text(
-                fp_file.read_text(encoding="utf-8", errors="ignore"), encoding="utf-8"
+                fp_file.read_text(encoding="utf-8", errors="replace"), encoding="utf-8"
             )
             print(f"  Saved false positives list to {dest}")
             break
@@ -145,7 +119,7 @@ def fetch_trendmicro_dataset(output_dir: Path, force: bool = False) -> int:
     out_file = output_dir / "hallucinated_trendmicro.txt"
     provenance_file = output_dir / "hallucinated_trendmicro_provenance.jsonl"
 
-    if not force and _is_fresh(out_file):
+    if not force and is_fresh(out_file):
         count = len(out_file.read_text(encoding="utf-8").strip().splitlines())
         print(f"Skipping Trend Micro (fresh data exists: {count} names)")
         return count
@@ -158,7 +132,7 @@ def fetch_trendmicro_dataset(output_dir: Path, force: bool = False) -> int:
 
     for url in urls:
         try:
-            resp = _retry_request(url, timeout=60)
+            resp = retry_request(url, timeout=60)
         except requests.RequestException as e:
             print(f"  Failed to fetch {url}: {e}")
             continue
@@ -177,6 +151,8 @@ def fetch_trendmicro_dataset(output_dir: Path, force: bool = False) -> int:
             # Extract hallucinated names from the modulenotfound array
             hallucinated = obj.get("modulenotfound", [])
             if isinstance(hallucinated, list):
+                question = obj.get("question", "")
+                question_hash = hashlib.sha256(question.encode()).hexdigest()
                 for name in hallucinated:
                     name = str(name).strip()
                     if name:
@@ -185,7 +161,8 @@ def fetch_trendmicro_dataset(output_dir: Path, force: bool = False) -> int:
                             "name": name,
                             "source": "trendmicro",
                             "model": obj.get("model", "unknown"),
-                            "question": obj.get("question", "")[:200],
+                            "question_hash": question_hash,
+                            "question_preview": question[:200],
                         })
 
         if skipped > 0:
@@ -210,6 +187,8 @@ def main():
     parser.add_argument("--output", type=Path, default=RAW_DIR, help="Output directory")
     parser.add_argument("--force", action="store_true", help="Re-download even if fresh data exists")
     args = parser.parse_args()
+
+    validate_output_dir(args.output, PROJECT_ROOT)
 
     args.output.mkdir(parents=True, exist_ok=True)
 

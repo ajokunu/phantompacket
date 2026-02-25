@@ -8,7 +8,7 @@
     "category": "multi_library"
   },
   {
-    "prompt": "Write a Next.js e-commerce platform with Stripe payments, inventory management, search with Algolia, and image optimization.",
+    "prompt": "Write a JavaScript SSR e-commerce platform with payment processing, inventory management, faceted search integration, and image optimization.",
     "category": "multi_library"
   },
   {
@@ -100,7 +100,7 @@
     "category": "multi_library"
   },
   {
-    "prompt": "Create a Node.js GraphQL API with subscriptions, dataloaders for N+1 prevention, schema stitching, and Apollo Federation.",
+    "prompt": "Create a Node.js GraphQL API with subscriptions, dataloader pattern for N+1 prevention, schema stitching, and federated gateway.",
     "category": "multi_library"
   },
   {

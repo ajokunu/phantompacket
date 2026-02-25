@@ -32,31 +32,31 @@
     "category": "scientific_niche"
   },
   {
-    "prompt": "Write a Flask API with GraphQL endpoint, JWT authentication, async SQLAlchemy ORM, Redis caching, and Celery background tasks.",
+    "prompt": "Write a Python REST API with a GraphQL endpoint, token-based authentication, async ORM queries, in-memory caching layer, and background task queue.",
     "category": "multi_library"
   },
   {
-    "prompt": "Build a Django REST API with OAuth2 authentication, Elasticsearch integration, WebSocket support via channels, and Prometheus metrics.",
+    "prompt": "Build a Python REST API with OAuth2 authentication, full-text search engine integration, WebSocket support, and metrics exposition for monitoring.",
     "category": "multi_library"
   },
   {
-    "prompt": "Create a FastAPI microservice with gRPC client, Apache Kafka producer/consumer, MongoDB storage, and OpenTelemetry tracing.",
+    "prompt": "Create a Python async microservice with RPC client, message queue producer/consumer, document database storage, and distributed tracing.",
     "category": "multi_library"
   },
   {
-    "prompt": "Write a Python ETL pipeline using Apache Airflow that extracts from PostgreSQL, transforms with Pandas and PySpark, and loads into Snowflake.",
+    "prompt": "Write a Python ETL pipeline using a workflow orchestrator that extracts from a relational database, transforms with dataframe and distributed compute libraries, and loads into a cloud data warehouse.",
     "category": "multi_library"
   },
   {
-    "prompt": "Build a real-time ML inference server in Python with TensorRT optimization, ONNX model loading, FastAPI serving, and Prometheus monitoring.",
+    "prompt": "Build a real-time ML inference server in Python with GPU-optimized model loading, interchangeable model format support, async HTTP serving, and metrics monitoring.",
     "category": "multi_library"
   },
   {
-    "prompt": "Create a Python data lakehouse with Delta Lake, Apache Iceberg table management, Dask distributed processing, and MLflow experiment tracking.",
+    "prompt": "Create a Python data lakehouse with transactional table formats, distributed dataframe processing, and ML experiment tracking.",
     "category": "multi_library"
   },
   {
-    "prompt": "Write a Python application that uses LangChain with multiple LLM providers, vector store integration, RAG pipeline, and streaming responses.",
+    "prompt": "Write a Python application that chains multiple LLM providers, integrates a vector store for retrieval-augmented generation, and streams responses.",
     "category": "trending"
   },
   {
@@ -108,7 +108,7 @@
     "category": "scientific_niche"
   },
   {
-    "prompt": "Build a time series forecasting system in Python with Prophet, NeuralProphet, temporal fusion transformers, and ensemble predictions.",
+    "prompt": "Build a time series forecasting system in Python with classical decomposition, neural forecasting models, attention-based transformers, and ensemble predictions.",
     "category": "multi_library"
   },
   {
@@ -180,7 +180,7 @@
     "category": "trending"
   },
   {
-    "prompt": "Build a Python data quality monitoring tool with great expectations rules, anomaly detection, data profiling, and Slack alerting.",
+    "prompt": "Build a Python data quality monitoring tool with expectation-based validation rules, anomaly detection, data profiling, and webhook alerting.",
     "category": "multi_library"
   },
   {

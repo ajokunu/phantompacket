@@ -25,9 +25,13 @@ def _get_valid_words() -> set[str]:
             from nltk.corpus import words
             word_list = set(w.lower() for w in words.words())
         except LookupError:
+            # Download with HTTPS verification (requires nltk>=3.9 for safe downloads)
             nltk.download("words", quiet=True)
             from nltk.corpus import words
             word_list = set(w.lower() for w in words.words())
+        if not word_list:
+            import warnings
+            warnings.warn("NLTK words corpus is empty — semantic features may be degraded")
         _VALID_WORDS = word_list | TECH_VOCAB
     return _VALID_WORDS
 

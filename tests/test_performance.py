@@ -5,6 +5,7 @@ They are meant to be run after training, not during development.
 Mark with pytest.mark.slow to skip in CI fast runs.
 """
 
+import hashlib
 import pickle
 from pathlib import Path
 
@@ -42,6 +43,12 @@ class TestPerformanceThresholds:
         path = MODELS_DIR / "xgboost.pkl"
         if not path.exists():
             pytest.skip("Trained model not available (run training pipeline first)")
+        # Verify integrity if sidecar exists
+        hash_path = path.with_suffix(".sha256")
+        if hash_path.exists():
+            expected = hash_path.read_text(encoding="utf-8").strip()
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            assert actual == expected, f"Model integrity check failed for {path.name}"
         with open(path, "rb") as f:
             return pickle.load(f)
 

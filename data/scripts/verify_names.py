@@ -13,13 +13,17 @@ Usage:
 import argparse
 import json
 import keyword
+import os
 import re
 import signal
 import sys
+import tempfile
 import time
+from collections import deque
 from pathlib import Path
 
 import requests
+from urllib.parse import quote as _url_quote
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "raw"
 CHECKPOINT_FILE = RAW_DIR / ".verification_checkpoint.json"
@@ -28,16 +32,14 @@ OUTPUT_NPM = RAW_DIR / "hallucinated_ollama_npm.txt"
 RESULTS_FILE = RAW_DIR / "verification_results.jsonl"
 INPUT_FILE = RAW_DIR / "ollama_raw_extractions.jsonl"
 
-USER_AGENT = "PhantomPacket/0.2.0 (research; +https://github.com/ajokunu/phantompacket)"
-
-# Rate limits
-PYPI_RATE = 5  # requests per second
-NPM_RATE_HOURLY = 900  # stay under 1000/hr limit
-NPM_RATE_PER_MIN = 15
+USER_AGENT = "PhantomPacket/0.3.0 (research; +https://github.com/ajokunu/phantompacket)"
 
 # Retry config
 MAX_RETRIES = 5
 BACKOFF_BASE = 5  # seconds, doubles each retry
+
+# Valid package name pattern (letters, digits, hyphens, underscores, dots, and @ for npm scopes)
+_VALID_NAME_RE = re.compile(r"^[@a-zA-Z0-9][\w./-]*$")
 
 # Python stdlib
 _PY_STDLIB: set[str] = set()
@@ -61,9 +63,36 @@ _PY_KEYWORDS = set(keyword.kwlist)
 _PEP503_RE = re.compile(r"[-_.]+")
 
 
+class _RateLimiter:
+    """Sliding-window rate limiter."""
+
+    def __init__(self, max_requests: int, window_seconds: float):
+        self._max = max_requests
+        self._window = window_seconds
+        self._timestamps: deque[float] = deque()
+
+    def wait(self):
+        """Block until a request slot is available."""
+        now = time.time()
+        # Evict timestamps outside the window
+        while self._timestamps and self._timestamps[0] <= now - self._window:
+            self._timestamps.popleft()
+        if len(self._timestamps) >= self._max:
+            sleep_until = self._timestamps[0] + self._window
+            sleep_time = sleep_until - now
+            if sleep_time > 0:
+                time.sleep(sleep_time)
+        self._timestamps.append(time.time())
+
+
+_pypi_limiter = _RateLimiter(5, 1.0)
+_npm_minute_limiter = _RateLimiter(15, 60.0)
+_npm_hourly_limiter = _RateLimiter(900, 3600.0)
+
+
 def _normalize_pypi(name: str) -> str:
-    """Normalize a PyPI package name per PEP 503."""
-    return _PEP503_RE.sub("-", name).lower()
+    """Normalize a PyPI package name per PEP 503 (lowercase first, then collapse separators)."""
+    return _PEP503_RE.sub("-", name.lower())
 
 
 def _normalize_npm(name: str) -> str:
@@ -94,7 +123,11 @@ def _clean_name(name: str) -> str | None:
         return None
     if "://" in name:
         return None
+    if ".." in name:
+        return None
     if name in _PY_KEYWORDS:
+        return None
+    if not _VALID_NAME_RE.match(name):
         return None
 
     return name
@@ -103,6 +136,8 @@ def _clean_name(name: str) -> str | None:
 def _load_registry_set(filename: str, normalizer) -> set[str]:
     """Load a registry names file into a normalized set."""
     path = RAW_DIR / filename
+    if path.exists() and path.stat().st_size > 500_000_000:  # 500MB
+        print(f"  WARNING: {filename} is very large ({path.stat().st_size // 1_000_000}MB). Consider using a bloom filter.")
     if not path.exists():
         print(f"  WARNING: {path} not found — Tier 1 lookup will miss these")
         return set()
@@ -111,7 +146,10 @@ def _load_registry_set(filename: str, normalizer) -> set[str]:
 
 
 def _load_checkpoint() -> dict:
-    """Load the verification checkpoint."""
+    """Load the verification checkpoint.
+
+    Format: ``{"verified": {"{name}||{language}": "real"|"hallucinated"|...}, "offset": int}``
+    """
     if CHECKPOINT_FILE.exists():
         try:
             return json.loads(CHECKPOINT_FILE.read_text(encoding="utf-8"))
@@ -121,53 +159,71 @@ def _load_checkpoint() -> dict:
 
 
 def _save_checkpoint(checkpoint: dict) -> None:
-    """Save the verification checkpoint."""
+    """Atomically save the verification checkpoint (write-to-temp then replace)."""
     CHECKPOINT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    CHECKPOINT_FILE.write_text(json.dumps(checkpoint), encoding="utf-8")
+    fd, tmp = tempfile.mkstemp(dir=CHECKPOINT_FILE.parent, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(checkpoint, f)
+        os.replace(tmp, CHECKPOINT_FILE)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def _api_check_pypi(name: str) -> bool | None:
-    """Check if a package exists on PyPI. True=real, False=hallucinated, None=error."""
+    """Check if a package exists on PyPI. True=real, False=hallucinated, None=transient error."""
     try:
         resp = requests.get(
-            f"https://pypi.org/pypi/{name}/json",
+            f"https://pypi.org/pypi/{_url_quote(name, safe='')}/json",
             timeout=10,
             headers={"User-Agent": USER_AGENT},
         )
         if resp.status_code == 200:
             return True
         if resp.status_code == 404:
-            return False
-    except requests.RequestException:
-        pass
-    return None
+            return False  # Conclusive: package does not exist
+        return None  # Unexpected status, treat as transient
+    except requests.Timeout:
+        print(f"    PyPI timeout for '{name}'")
+        return None
+    except requests.ConnectionError:
+        print(f"    PyPI connection error for '{name}'")
+        return None
 
 
 def _api_check_npm(name: str) -> bool | None:
-    """Check if a package exists on npm. True=real, False=hallucinated, None=error."""
+    """Check if a package exists on npm. True=real, False=hallucinated, None=transient error."""
     try:
         resp = requests.get(
-            f"https://registry.npmjs.org/{name}",
+            f"https://registry.npmjs.org/{_url_quote(name, safe='@/')}",
             timeout=10,
             headers={"User-Agent": USER_AGENT},
         )
         if resp.status_code == 200:
             return True
         if resp.status_code == 404:
-            return False
-    except requests.RequestException:
-        pass
-    return None
+            return False  # Conclusive: package does not exist
+        return None  # Unexpected status, treat as transient
+    except requests.Timeout:
+        print(f"    npm timeout for '{name}'")
+        return None
+    except requests.ConnectionError:
+        print(f"    npm connection error for '{name}'")
+        return None
 
 
 def _api_check_with_backoff(name: str, checker) -> bool | None:
-    """Run an API check with exponential backoff on rate limits / errors."""
+    """Run an API check with exponential backoff on transient errors only."""
     for attempt in range(MAX_RETRIES):
         result = checker(name)
         if result is not None:
             return result
         delay = BACKOFF_BASE * (2 ** attempt)
-        print(f"    Rate limited / error on '{name}', retrying in {delay}s...")
+        print(f"    Transient error on '{name}', retrying in {delay}s (attempt {attempt + 1})...")
         time.sleep(delay)
     return None
 
@@ -187,19 +243,23 @@ def verify_names(force: bool = False) -> dict[str, int]:
     # Load checkpoint
     checkpoint = _load_checkpoint() if not force else {"verified": {}, "offset": 0}
 
-    # Read all extractions and deduplicate
+    # Read all extractions and deduplicate (stream line-by-line to limit memory)
     print("Loading extracted names...")
     extractions: dict[str, dict] = {}
-    for line in INPUT_FILE.read_text(encoding="utf-8").strip().splitlines():
-        try:
-            record = json.loads(line)
-            name = record.get("name", "")
-            language = record.get("language", "python")
-            key = f"{name}||{language}"
-            if key not in extractions:
-                extractions[key] = record
-        except json.JSONDecodeError:
-            continue
+    with open(INPUT_FILE, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                record = json.loads(line)
+                name = record.get("name", "")
+                language = record.get("language", "python")
+                key = f"{name}||{language}"
+                if key not in extractions:
+                    extractions[key] = record
+            except json.JSONDecodeError:
+                continue
 
     print(f"  {len(extractions)} unique name/language pairs to verify")
 
@@ -208,13 +268,16 @@ def verify_names(force: bool = False) -> dict[str, int]:
     hallucinated_npm: list[str] = []
     results: list[dict] = []
     api_calls = {"pypi": 0, "npm": 0}
-    npm_hourly_count = 0
-    npm_hour_start = time.time()
     save_counter = 0
 
     for key, record in extractions.items():
         name = record["name"]
         language = record["language"]
+
+        # Skip unknown languages with warning
+        if language not in ("python", "javascript"):
+            print(f"  WARNING: skipping '{name}' with unknown language '{language}'")
+            continue
 
         # Skip if already verified (checkpoint/resume)
         if key in checkpoint["verified"]:
@@ -247,6 +310,7 @@ def verify_names(force: bool = False) -> dict[str, int]:
                 checkpoint["verified"][key] = "real"
                 results.append({
                     "name": clean, "language": language, "label": "real", "tier": 1,
+                    "confidence": 0.95,
                 })
                 continue
         elif language == "javascript":
@@ -255,31 +319,20 @@ def verify_names(force: bool = False) -> dict[str, int]:
                 checkpoint["verified"][key] = "real"
                 results.append({
                     "name": clean, "language": language, "label": "real", "tier": 1,
+                    "confidence": 0.95,
                 })
                 continue
 
         # Tier 2: API verification (for names not found in local registry)
         if language == "python":
-            time.sleep(1.0 / PYPI_RATE)
+            _pypi_limiter.wait()
             api_result = _api_check_with_backoff(clean, _api_check_pypi)
             api_calls["pypi"] += 1
         elif language == "javascript":
-            # Respect npm hourly rate limit
-            elapsed = time.time() - npm_hour_start
-            if elapsed >= 3600:
-                npm_hourly_count = 0
-                npm_hour_start = time.time()
-            if npm_hourly_count >= NPM_RATE_HOURLY:
-                wait = 3600 - elapsed
-                print(f"  npm hourly limit reached, waiting {wait:.0f}s...")
-                time.sleep(max(wait, 0))
-                npm_hourly_count = 0
-                npm_hour_start = time.time()
-
-            time.sleep(60.0 / NPM_RATE_PER_MIN)
+            _npm_minute_limiter.wait()
+            _npm_hourly_limiter.wait()
             api_result = _api_check_with_backoff(clean, _api_check_npm)
             api_calls["npm"] += 1
-            npm_hourly_count += 1
         else:
             api_result = None
 
@@ -287,11 +340,13 @@ def verify_names(force: bool = False) -> dict[str, int]:
             checkpoint["verified"][key] = "real"
             results.append({
                 "name": clean, "language": language, "label": "real", "tier": 2,
+                "confidence": 0.99,
             })
         elif api_result is False:
             checkpoint["verified"][key] = "hallucinated"
             results.append({
                 "name": clean, "language": language, "label": "hallucinated", "tier": 2,
+                "confidence": 0.90,
             })
             if language == "python":
                 hallucinated_python.append(clean)
@@ -301,6 +356,7 @@ def verify_names(force: bool = False) -> dict[str, int]:
             checkpoint["verified"][key] = "unknown"
             results.append({
                 "name": clean, "language": language, "label": "unknown", "tier": 2,
+                "confidence": 0.50,
             })
 
         # Save checkpoint periodically
