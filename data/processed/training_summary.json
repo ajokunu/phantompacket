@@ -1,0 +1,102 @@
+[
+  {
+    "name": "logistic_regression",
+    "best_score": 0.9988917296145703,
+    "best_params": {
+      "model__C": "10",
+      "model__penalty": "l2",
+      "model__solver": "saga"
+    }
+  },
+  {
+    "name": "svm_linear",
+    "best_score": 1.0,
+    "best_params": {
+      "model__C": "1"
+    }
+  },
+  {
+    "name": "svm_rbf",
+    "best_score": 0.9997445357421414,
+    "best_params": {
+      "model__C": "100",
+      "model__gamma": "0.001"
+    }
+  },
+  {
+    "name": "svm_poly",
+    "best_score": 0.999063394338125,
+    "best_params": {
+      "model__C": "10",
+      "model__degree": "3"
+    }
+  },
+  {
+    "name": "decision_tree",
+    "best_score": 1.0,
+    "best_params": {
+      "model__max_depth": "3",
+      "model__min_samples_leaf": "1",
+      "model__min_samples_split": "2"
+    }
+  },
+  {
+    "name": "random_forest",
+    "best_score": 1.0,
+    "best_params": {
+      "model__n_estimators": "500",
+      "model__max_features": "0.3",
+      "model__max_depth": "None"
+    }
+  },
+  {
+    "name": "xgboost",
+    "best_score": 1.0,
+    "best_params": {
+      "model__subsample": "0.8",
+      "model__n_estimators": "1000",
+      "model__max_depth": "3",
+      "model__learning_rate": "0.01",
+      "model__colsample_bytree": "0.9"
+    }
+  },
+  {
+    "name": "adaboost",
+    "best_score": 1.0,
+    "best_params": {
+      "model__learning_rate": "0.01",
+      "model__n_estimators": "50"
+    }
+  },
+  {
+    "name": "gaussian_nb",
+    "best_score": 0.9888304074754621,
+    "best_params": {
+      "model__var_smoothing": "1e-08"
+    }
+  },
+  {
+    "name": "multinomial_nb",
+    "best_score": 0.9887306762431327,
+    "best_params": {
+      "model__alpha": "0.001"
+    }
+  },
+  {
+    "name": "mlp",
+    "best_score": 0.9995741779908638,
+    "best_params": {
+      "model__learning_rate": "constant",
+      "model__hidden_layer_sizes": "(128, 64, 32)",
+      "model__alpha": "0.0001",
+      "model__activation": "relu"
+    }
+  },
+  {
+    "name": "stacking_ensemble",
+    "best_score": null,
+    "best_params": {
+      "base_models": "['svm_linear', 'decision_tree', 'random_forest', 'xgboost', 'adaboost']"
+    }
+  }
+]

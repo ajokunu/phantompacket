@@ -5,6 +5,31 @@ All notable changes to PhantomPacket will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-03-22
+
+### Added
+- End-to-end pipeline runner (`data/scripts/run_pipeline.py`) — loads raw data, balances classes,
+  stratified splits, fits StatisticalFeaturizer, extracts 55 features, trains all 12 models
+- Name verification results: 15,196 unique pairs verified via 3-tier system
+  (8,289 hallucinated, 6,810 real, 55 invalid, 19 stdlib, 6 unknown)
+- Balanced dataset: 25,197 names (8,399 hallucinated + 16,798 real, 2:1 ratio)
+- Trained all 12 ML models with hyperparameter tuning (10-fold CV):
+  - SVM Linear, Decision Tree, Random Forest, XGBoost, AdaBoost: F1=1.0000
+  - SVM RBF: 0.9997, MLP: 0.9996, SVM Poly: 0.9991, LogReg: 0.9989
+  - Gaussian NB: 0.9888, Multinomial NB: 0.9887
+- Training summary JSON with best hyperparameters for each model
+- SHA-256 integrity hashes for all 12 trained model artifacts
+
+### Changed
+- `generate_hallucinations.py`: Added Windows `os.replace()` retry logic (5 attempts with
+  exponential backoff) for PermissionError file locks
+- `generate_hallucinations.py`: Added early-stop after 5 consecutive Ollama failures
+- `pyproject.toml`: Relaxed pinned versions to minimum versions for matplotlib, shap,
+  python-Levenshtein (allows compatible upgrades)
+
+### Fixed
+- Windows file lock race condition during checkpoint writes in generation script
+
 ## [0.4.0] - 2026-02-24
 
 ### Security

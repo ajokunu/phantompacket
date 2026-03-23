@@ -157,7 +157,16 @@ def _save_checkpoint(checkpoint: dict) -> None:
     try:
         with os.fdopen(fd, "w") as f:
             json.dump(checkpoint, f, indent=2)
-        os.replace(tmp, CHECKPOINT_FILE)
+        # Retry os.replace on Windows PermissionError (file lock contention)
+        for attempt in range(5):
+            try:
+                os.replace(tmp, CHECKPOINT_FILE)
+                return
+            except PermissionError:
+                if attempt < 4:
+                    time.sleep(0.2 * (attempt + 1))
+                else:
+                    raise
     except BaseException:
         try:
             os.unlink(tmp)
@@ -452,6 +461,8 @@ def run_generation(
     )
 
     extracted_count = 0
+    consecutive_failures = 0
+    MAX_CONSECUTIVE_FAILURES = 5  # Stop after 5 consecutive failures (Ollama likely down)
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     for i, prompt_info in enumerate(prompts):
@@ -467,10 +478,17 @@ def run_generation(
         code = _generate(model, system_prompt, prompt_info["text"], GEN_PARAMS, timeout=gen_timeout)
 
         if not code:
+            consecutive_failures += 1
             checkpoint[model_key][prompt_hash] = "failed"
             _save_checkpoint(checkpoint)
             print(" FAILED (empty response)")
+            if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                print(f"\n  {MAX_CONSECUTIVE_FAILURES} consecutive failures — Ollama likely down. Stopping.")
+                print("  Re-run this script to resume from checkpoint.")
+                return extracted_count
             continue
+
+        consecutive_failures = 0  # Reset on successful generation
 
         if len(code) > MAX_CODE_SIZE:
             code = code[:MAX_CODE_SIZE]

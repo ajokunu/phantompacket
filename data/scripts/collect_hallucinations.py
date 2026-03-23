@@ -74,7 +74,12 @@ def fetch_spracklen_prompts(output_dir: Path, force: bool = False) -> int:
                 json_path = tmp_path / "Data" / dir_name / f"{cat}.json"
                 if json_path.exists():
                     try:
-                        data = json.loads(json_path.read_text(encoding="utf-8", errors="replace"))
+                        raw = json_path.read_text(encoding="utf-8", errors="replace")
+                        # Try standard JSON first, fall back to JSONL
+                        try:
+                            data = json.loads(raw)
+                        except json.JSONDecodeError:
+                            data = [json.loads(line) for line in raw.strip().splitlines() if line.strip()]
                         all_prompts[cat] = data
                         count = len(data) if isinstance(data, (list, dict)) else 0
                         print(f"  Found {count} prompts in {dir_name}/{cat}.json")
