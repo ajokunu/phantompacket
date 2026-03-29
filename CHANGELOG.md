@@ -5,6 +5,27 @@ All notable changes to PhantomPacket will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-03-28
+
+### Added
+- Complete data pipeline execution: 43,097 extracted names from 3 LLMs (deepseek-coder:6.7b, starcoder2:7b, mistral:7b)
+- Stage 4 verification: 7,964 hallucinated Python + 341 hallucinated npm names confirmed
+- Stage 5 dataset build: 23,168 balanced dataset (15,445 real + 7,723 hallucinated), all quality checks passed
+- Full model training: 12 classifiers with 10-fold stratified CV hyperparameter tuning
+- Test set evaluation: Multinomial NB best on test (F1=0.732, accuracy=84.2%, AUC=0.878)
+- Training summary and test evaluation JSON artifacts
+
+### Changed
+- Generation script: added consecutive-failure guard (stops after 5 timeouts)
+- Generation script: added Windows PermissionError retry on checkpoint saves
+- Version bump 0.5.0 → 0.6.0
+
+### Results
+- Best CV model: XGBoost (F1=0.868 train CV)
+- Best test model: Multinomial NB (F1=0.732, precision=0.843, AUC=0.878)
+- 55 features extracted across 5 groups (lexical, naming, semantic, statistical, composite)
+- Dataset: 17,671 train / 3,787 val / 3,787 test samples
+
 ## [0.5.0] - 2026-03-22
 
 ### Added

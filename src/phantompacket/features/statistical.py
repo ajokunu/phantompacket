@@ -231,13 +231,20 @@ class StatisticalFeaturizer:
         features["max_tfidf_similarity"] = float(np.max(similarities)) if len(similarities) > 0 else 0.0
         features["mean_tfidf_similarity"] = float(np.mean(similarities)) if len(similarities) > 0 else 0.0
 
-        # Edit distance features
+        # Edit distance features (exclude exact self-match to prevent leakage)
         if self.real_name_sample:
-            distances = [levenshtein_distance(name, rn) for rn in self.real_name_sample]
-            norm_distances = [
-                d / max(len(name), len(rn), 1)
-                for d, rn in zip(distances, self.real_name_sample)
-            ]
+            distances = []
+            norm_distances = []
+            for rn in self.real_name_sample:
+                if rn == name:
+                    continue  # skip exact match to prevent train/test leakage
+                d = levenshtein_distance(name, rn)
+                distances.append(d)
+                norm_distances.append(d / max(len(name), len(rn), 1))
+            if not distances:
+                # Edge case: name matched every sample (shouldn't happen)
+                distances = [0]
+                norm_distances = [0.0]
             features["min_edit_distance"] = min(distances)
             features["min_normalized_edit_dist"] = min(norm_distances)
             # Mean of top 10 closest
