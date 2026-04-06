@@ -70,3 +70,4 @@ paper/*.pdf
 htmlcov/
 .pytest_cache/
 .mypy_cache/
+nul
