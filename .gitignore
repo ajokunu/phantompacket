@@ -71,3 +71,7 @@ htmlcov/
 .pytest_cache/
 .mypy_cache/
 nul
+
+# Internal agent / assistant guidelines (not for public)
+CLAUDE.md
+.claude/

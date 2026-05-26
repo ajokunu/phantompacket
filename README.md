@@ -1,3 +1,5 @@
+![PhantomPacket banner](assets/banner.png)
+
 # PhantomPacket
 
 **The first ML classifier for detecting hallucinated package names (slopsquatting).**
@@ -75,6 +77,12 @@ phantompacket/
 8. Multinomial Naive Bayes
 9. MLP Neural Network
 10. Stacking Ensemble
+
+## Status
+
+This repository is being released publicly alongside the NYU Tandon CS GY 6923 (Spring 2026) coursework deliverables. The codebase, notebooks, and result artifacts are complete. The accompanying research paper (`paper/main.tex`) is a working draft intended for submission to ACM CCS '26 / SCORED '26 — sections are still being filled in and numbers will be finalized for the camera-ready version.
+
+The 10-minute presentation video and slide deck are attached to the [latest release](../../releases/latest) rather than checked into git.
 
 ## License
 
